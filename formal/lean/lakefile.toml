@@ -1,0 +1,10 @@
+name = "arborescent_formal"
+version = "0.1.0"
+defaultTargets = ["Arborescent", "conformance"]
+
+[[lean_lib]]
+name = "Arborescent"
+
+[[lean_exe]]
+name = "conformance"
+root = "Conformance"
