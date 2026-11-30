@@ -380,6 +380,11 @@ against the integer lower bound and independent BFS.
 The calculation is restricted to **formal positions**,
 not a topology-certified isotopy metric or full R±/F3′.
 
+A4.10.4 identifies the one-base slide graph with closed-boundary ASEP.
+`[o+r choose r]_q` normalizes its blocking measure `q^I`, which is
+prior art; Lean proves `inv_slide` and the general enumerator
+(`formal/`). Firing all slides in parallel is rule 184.
+
 ## A5.1 — canonical source's atomic-ring-tangle *input* contract
 
 [The A5.1 §12.5 figure audit and typed round-trip](atomic-ring-plumbing-interface-a5-1.md)
@@ -445,3 +450,16 @@ the **same typed A5.1 seam**. The actual source
 Fig.12.29 sector/ring-dependent, orientation-
 reversing seam convention remains a separate
 geometric proof obligation, not inferred here.
+
+## Open cross-repository items (recorded 2026-11-30)
+
+These come from the bridges with `larsbx/traffic-theory-research` and
+`larsbx/isnad-graph-lab` (see the traffic repository's
+`docs/research/2026-11-30-cross-repository-bridges.md`).
+
+| item | status | completion criterion |
+|---|---|---|
+| Parallel slide time | **open.** A4.10.3 gives only the sequential distance `I(w)`. Parallel firing is rule 184 with closed ends, whose queue-release bounds the traffic repository proves on cycles | A sorting-time bound for parallel slides, stated and checked against exhaustive rule-184 runs |
+| Shared certificate kernel | **blocked**: `larsbx/finite-math-kernels` was not attachable from the authoring session | `formal/lean/Arborescent/Certificate.lean` and `arborescent/bounded_decision.py` move there unchanged and are vendored back by hash |
+| Tree-shape counts as a null model | **consumer pending** in isnad-graph-lab roadmap P2.9 | Keep `rooted_presentation_key` and the grammar-series counters stable enough to import; record any interface change in this table |
+
