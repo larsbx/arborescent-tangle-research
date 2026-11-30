@@ -210,6 +210,56 @@ this is open.
 Executable check: `arborescent.ring_geodesics.blocking_measure` and
 `asep_detailed_balance` (exact rationals); `tests/test_asep_blocking.py`.
 
+## A4.10.5 — parallel slides (rule 184): exact sorting time
+
+Fire **every** `RO → OR` pair in the same round. This is well defined because two RO
+pairs never overlap, and it is elementary CA rule 184 on a segment with closed ends.
+Number the rings `k = 1..r` from the right. Ring k must end at position `f_k = n − k`
+(0-based) and starts at `p_k`, so its displacement is `d_k = f_k − p_k ≥ 0`. The
+sequential distance is `I(w) = Σ_k d_k` (A4.10.1).
+
+**Theorem A4.10.5.** The number of parallel rounds to the sorted form is
+
+```text
+T(w) = max { d_k + r − k : d_k > 0 }      (T = 0 if w is sorted).
+```
+
+Equivalently, `τ_k = max(d_k, τ_{k−1} + 1)` for displaced rings and `T = τ_r`: each ring
+arrives one round after the ring in front, or as soon as its own distance allows. In
+particular `max_k d_k ≤ T(w) ≤ I(w)`, and `T(R^r O^o) = o + r − 1`.
+
+**Proof.** Rings keep their order. A ring that is home (`d_k = 0`) never moves, and then
+so are all rings to its right, so the home rings are exactly `k = 1..z` for some z. Put
+`τ_k = 0` for `k ≤ z`, and `τ_k = max(d_k, τ_{k−1} + 1)` for `k > z` (with `τ_z = 0`, or
+`−∞` when z = 0). Unrolled, `τ_r = max_{k>z} (d_k + r − k)`.
+
+*Lower bound: ring k makes its last move at time `t_k ≥ τ_k`.* A ring moves at most one
+cell per round, so `t_k ≥ d_k`. Let `k > z+1`, so ring k−1 is displaced. Ring k−1's last
+move goes from `f_{k−1} − 1 = f_k` into `f_{k−1}` in round `t_{k−1}`. So cell `f_k` is
+occupied at time `t_{k−1} − 1`, and ring k (which stays left of ring k−1) can enter it no
+earlier than round `t_{k−1} + 1`. Induction gives `t_k ≥ τ_k`.
+
+*Upper bound: envelope.* Write `x_k(s)` for ring k's position after s rounds. We show
+`x_k(s) ≥ f_k − max(0, τ_k − s)` by induction on k, and for each k on s. At s = 0 it holds
+because `τ_k ≥ d_k`. Suppose it holds at s with `x_k(s) < f_k`.
+- If the inequality is strict, then `x_k(s+1) ≥ x_k(s)` keeps it.
+- If it is an equality, ring k must move. The cell ahead, `x_k(s) + 1 ≤ f_k`, lies inside
+  the segment, and only ring k−1 could occupy it.
+- For k = 1 there is no such ring.
+- Otherwise the envelope for k−1 and `τ_{k−1} ≤ τ_k − 1` give
+  `x_{k−1}(s) ≥ f_{k−1} − (τ_k − s − 1) = x_k(s) + 2`.
+- So the cell is empty, ring k moves, and the bound holds at s+1. □
+
+Hence every ring is home by round `τ_r`, and the lower bound shows that no earlier round
+works. The mechanism is the queue release of `larsbx/traffic-theory-research`: once the
+queue is jammed, each car starts one round after the car in front.
+
+**Checks.** `parallel_sort_time` (simulation) equals `parallel_sort_time_formula` on every
+word with n ≤ 12 (`tests/test_parallel_slides.py`), and on every word with n ≤ 16 (131,071
+words) in a one-off run. **Lean:** `Arborescent.Parallel.formula_eq_sortTime` kernel-checks
+the formula against the executable `pstep` on every word with n ≤ 8 (`decide`). The general
+Lean proof of the envelope argument is open.
+
 ## Independent exhaustive verification
 
 The standard-library implementation

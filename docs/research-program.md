@@ -383,7 +383,8 @@ not a topology-certified isotopy metric or full R±/F3′.
 A4.10.4 identifies the one-base slide graph with closed-boundary ASEP.
 `[o+r choose r]_q` normalizes its blocking measure `q^I`, which is
 prior art; Lean proves `inv_slide` and the general enumerator
-(`formal/`). Firing all slides in parallel is rule 184.
+(`formal/`). Firing all slides in parallel is rule 184. A4.10.5 proves
+its sorting time `T(w) = max_{d_k>0}(d_k + r − k)`.
 
 ## A5.1 — canonical source's atomic-ring-tangle *input* contract
 
@@ -459,7 +460,7 @@ These come from the bridges with `larsbx/traffic-theory-research` and
 
 | item | status | completion criterion |
 |---|---|---|
-| Parallel slide time | **open.** A4.10.3 gives only the sequential distance `I(w)`. Parallel firing is rule 184 with closed ends, whose queue-release bounds the traffic repository proves on cycles | A sorting-time bound for parallel slides, stated and checked against exhaustive rule-184 runs |
+| Parallel slide time | **done in prose** (A4.10.5): `T(w) = max_{d_k>0} (d_k + r − k)`, proved, and checked on all words with n ≤ 16; Lean kernel-checks n ≤ 8 | General Lean proof of the envelope argument over `Parallel.pstep` |
 | Shared certificate kernel | **blocked**: `larsbx/finite-math-kernels` was not attachable from the authoring session | `formal/lean/Arborescent/Certificate.lean` and `arborescent/bounded_decision.py` move there unchanged and are vendored back by hash |
 | Tree-shape counts as a null model | **consumer pending** in isnad-graph-lab roadmap P2.9 | Keep `rooted_presentation_key` and the grammar-series counters stable enough to import; record any interface change in this table |
 

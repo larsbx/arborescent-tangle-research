@@ -10,6 +10,7 @@ axioms, checks that the vectors are fresh, and runs the Python conformance test.
 | [`Arborescent/Gaussian.lean`](lean/Arborescent/Gaussian.lean) | `inv_slide`: one RO→OR slide lowers the inversion count by exactly one; `countP_words_inv`: words with `I = k` are counted by the Gaussian coefficient; `length_words`: `choose (o+r) r` words | general `o, r, k` (A4.10.1, A4.10.4) |
 | [`Arborescent/Certificate.lean`](lean/Arborescent/Certificate.lean) | `replays_sound`, `invariant_excludes`, `closed_excludes`, `list_closed_excludes` | any state type and step relation; the soundness of `arborescent.bounded_decision` |
 | [`Arborescent/Syntax.lean`](lean/Arborescent/Syntax.lean) | A1 recurrence = closed form, A1 values 12, 192, 4080, 99264; A2.1 orbits 9, 81, 1251, 26688, 669420; Burnside integrality | **finite**, by `decide` in the kernel: `n ≤ 6`, `m ≤ 3`; Lagrange inversion is not proved |
+| [`Arborescent/Parallel.lean`](lean/Arborescent/Parallel.lean) | A4.10.5: the parallel (rule 184) sorting time equals `max_{d_k>0}(d_k + r − k)` | **finite**, by `decide`: every word with n ≤ 8; the general proof is prose |
 | [`Audit.lean`](lean/Audit.lean) | every `Arborescent.*` theorem uses only `propext`, `Classical.choice`, `Quot.sound` (no `sorryAx`, no `native_decide`) | |
 | [`Conformance.lean`](lean/Conformance.lean) | emits [`vectors/conformance.json`](vectors/conformance.json) from the Lean definitions | checked against Python by `tests/test_formal_vectors.py` |
 

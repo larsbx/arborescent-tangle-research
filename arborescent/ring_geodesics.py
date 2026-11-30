@@ -265,3 +265,38 @@ def asep_detailed_balance(o: int, r: int, q: Fraction) -> bool:
     mu = blocking_measure(o, r, q)
     return all(mu[w] == mu[v] * Fraction(q)
                for w in mu for v in slides(w))
+
+
+# --- A4.10.5: parallel slides (rule 184) sort in max_k (d_k + r - k) steps ---
+
+def parallel_slide(word: str) -> str:
+    """Fire every RO -> OR at once; well defined because RO pairs never overlap."""
+    inversions(word)  # validates the alphabet
+    return "".join(
+        "O" if c == "R" and word[i + 1:i + 2] == "O"
+        else "R" if c == "O" and i > 0 and word[i - 1] == "R"
+        else c
+        for i, c in enumerate(word))
+
+
+def parallel_sort_time(word: str) -> int:
+    """Rounds of `parallel_slide` until the sorted form O^o R^r (simulation)."""
+    target, t = "".join(sorted(word, key="OR".index)), 0
+    while word != target:
+        word, t = parallel_slide(word), t + 1
+    return t
+
+
+def parallel_sort_time_formula(word: str) -> int:
+    """Closed form T(w) = max over displaced rings k of d_k + r - k.
+
+    Rings are numbered k = 1..r from the right; ring k must end at
+    position n - k (0-based), so d_k = n - k - p_k. Rings already home
+    form a right-justified prefix of the numbering and contribute nothing.
+    """
+    inversions(word)
+    n = len(word)
+    rings = [i for i, c in enumerate(word) if c == "R"][::-1]
+    r = len(rings)
+    return max((d + r - k for k, d in enumerate(
+        (n - k - p for k, p in enumerate(rings, 1)), 1) if d > 0), default=0)
