@@ -163,6 +163,53 @@ concerns the explicit fixed-index strict ring-slide graph.
 A4.9 separately treats **presentation-isomorphism classes**
 and does not silently conflate them with typed ring slides.
 
+## A4.10.4 — the slide graph is a two-species exclusion process (prior art)
+
+Read R as a particle and O as a hole. Then one base's formal slide graph
+is the state space of the **asymmetric simple exclusion process (ASEP)**
+on `o+r` sites with closed ends and `r` particles. The sorting slide
+`RO → OR` is a particle hop to the right; its inverse is a hop to the left.
+
+**Proposition.** Fix `q > 0`. Let R hop right across an O at rate 1 and
+left at rate q. Then
+
+```text
+mu_q(w) = q^I(w) / [o+r choose r]_q
+```
+
+is reversible. The slide graph is connected (A4.2), so `mu_q` is the
+unique stationary law.
+
+**Proof.** Each slide `w → w'` lowers `I` by exactly one (Lean:
+`Arborescent.inv_slide`). Hence `mu_q(w)·1 = mu_q(w')·q`, which is detailed
+balance. The normalizer is `Σ_w q^I(w)`, which equals the Gaussian binomial
+by A4.10.1 (Lean: `Arborescent.countP_words_inv`). □
+
+`mu_q` is the finite form of the ASEP **blocking measure**. For `q < 1`
+it concentrates on the sorted normal form `O^o R^r`, and at `q = 1` it is
+uniform with mean distance `or/2`.
+
+**Novelty: none for the identity.** The q-binomial as the inversion
+enumerator of a two-letter multiset is classical (MacMahon; Stanley,
+*EC1*, Prop. 1.7.1). Its role as the reversible-measure normalizer of
+closed-boundary ASEP is also classical (blocking measures: Liggett 1976;
+the finite segment and its `U_q(sl_2)` symmetry: Sandow–Schütz 1994). The
+contribution here is only the *identification*: the A4.1 formal ring-slide
+calculus at one base is exactly this process. Bibliographic details have
+not been re-checked against the originals in this session.
+
+**Bridge to `larsbx/traffic-theory-research`.** Firing every RO pair at
+once is well defined, because two RO pairs cannot overlap. That parallel
+update is elementary CA rule 184, i.e. one lane of CLASSIC BML with closed
+ends instead of a cycle. The traffic repository's single-lane queue-release
+results (e.g. the protected-queue note and `Delay.lean`) are therefore
+candidate bounds on the **parallel** sorting time. A4.10.3 gives only the
+**sequential** distance. Transferring them needs a closed-ends variant;
+this is open.
+
+Executable check: `arborescent.ring_geodesics.blocking_measure` and
+`asep_detailed_balance` (exact rationals); `tests/test_asep_blocking.py`.
+
 ## Independent exhaustive verification
 
 The standard-library implementation

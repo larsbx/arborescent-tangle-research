@@ -1004,3 +1004,26 @@ and no Fig. 12.5 newly slit four-K-punctured Conway sphere,
 framed isotopy or ring R± has been established. The
 `ONE_SHARED_K_TUBE_NOT_WHOLE_SOURCE_AMBIENT` and
 `UNVERIFIED_GEOMETRY` gates remain strict.
+
+
+## Formal layer, shared decision kernel, and the ASEP identification
+
+[The formal layer](formal/README.md) adds Lean 4.34.1 (core only, pinned by
+sha256 as in `isnad-graph-lab`), with an axiom audit and conformance vectors.
+It proves **A4.10.1 in general**: the words with `k` R-before-O inversions
+are counted by the Gaussian coefficient, and one slide lowers the count by
+exactly one. It kernel-checks the A1/A2.1 counts on a finite range. It also
+proves the soundness of the four-outcome reachability certificates that
+[`bounded_decision`](arborescent/bounded_decision.py) now supplies to A4.8
+and A4.9.
+
+[A4.10.4](docs/formal-ring-geodesics-a4-10.md) records **prior art**. The
+formal ring-slide graph at one base is closed-boundary ASEP, and the A4.10
+Gaussian binomial is the normalizer of its blocking measure `q^I / [n
+choose r]_q`. Parallel slides are rule 184, the one-lane case of BML in
+`traffic-theory-research`.
+
+```sh
+tools/verify.sh    # Lean build, axiom audit, fresh vectors, Python conformance
+```
+

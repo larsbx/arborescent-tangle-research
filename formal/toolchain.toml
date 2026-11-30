@@ -1,0 +1,9 @@
+# Pinned verification toolchain; same pin as larsbx/isnad-graph-lab.
+# tools/formal-setup.sh installs it and verifies the download by sha256.
+# Lean core only: no Mathlib, no Lake dependencies.
+
+[lean]
+version = "4.34.1"            # also formal/lean/lean-toolchain
+url = "https://releases.lean-lang.org/lean4/v4.34.1/lean-4.34.1-linux.zip"
+sha256 = "3013aba02bb8bf31b1cf8c9d956d60fb95bb1c10920dfe91abcaa59cb461ddac"
+dir = "lean-4.34.1-linux"

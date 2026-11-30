@@ -24,7 +24,9 @@ moves, F3' and true R± are explicitly NOT treated as ring slides.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from fractions import Fraction
 from functools import lru_cache
+from itertools import combinations
 
 from .ring_normalizer import _supported, align_rooted_cyclic_slots
 from .ring_relocation import RingSlide, RingTrace, apply_ring_slide
@@ -208,3 +210,58 @@ def formal_slide_geodesic(
     if not result.verify():
         raise AssertionError("failed formal geodesic replay certificate")
     return result
+
+
+# --- A4.10.4: the ring-slide graph is a two-species exclusion process -----
+
+def slide_words(o: int, r: int) -> tuple[str, ...]:
+    """All interleavings of o letters 'O' and r letters 'R' (one base)."""
+    _validate(o, r)
+    return tuple(sorted(
+        "".join("R" if i in rings else "O" for i in range(o + r))
+        for rings in combinations(range(o + r), r)
+    ))
+
+
+def inversions(word: str) -> int:
+    """I(w) = #{i<j : w_i='R', w_j='O'}; the A4.2 distance to O^o R^r."""
+    seen_r = total = 0
+    for letter in word:
+        if letter == "R":
+            seen_r += 1
+        elif letter == "O":
+            total += seen_r
+        else:
+            raise ValueError("words are over the letters O and R")
+    return total
+
+
+def slides(word: str) -> tuple[str, ...]:
+    """Words one sorting slide RO -> OR away (I drops by exactly one)."""
+    return tuple(word[:i] + "OR" + word[i + 2:]
+                 for i in range(len(word) - 1) if word[i:i + 2] == "RO")
+
+
+def blocking_measure(o: int, r: int, q: Fraction) -> dict[str, Fraction]:
+    """mu(w) = q**I(w) / [o+r choose r]_q, exactly.
+
+    This is the reversible (blocking) measure of the asymmetric simple
+    exclusion process on o+r sites with closed ends: R jumps right
+    across an O at rate 1, left at rate q. Its normalizer is the A4.10
+    Gaussian binomial evaluated at q.
+    """
+    q = Fraction(q)
+    if q <= 0:
+        raise ValueError("q must be a positive rational")
+    weight = {w: q ** inversions(w) for w in slide_words(o, r)}
+    z = sum(c * q ** k for k, c in enumerate(gaussian_ring_polynomial(o, r)))
+    if sum(weight.values()) != z:
+        raise AssertionError("normalizer is not the Gaussian binomial")
+    return {w: x / z for w, x in weight.items()}
+
+
+def asep_detailed_balance(o: int, r: int, q: Fraction) -> bool:
+    """Check mu(w)*1 == mu(w')*q across every slide edge w -> w', exactly."""
+    mu = blocking_measure(o, r, q)
+    return all(mu[w] == mu[v] * Fraction(q)
+               for w in mu for v in slides(w))

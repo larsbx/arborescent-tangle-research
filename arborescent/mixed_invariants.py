@@ -20,6 +20,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
+from .bounded_decision import Outcome, Search, decide_bounded
 from .partial_joint_f3prime import (
     MixedTrace, _guard, explore_mixed,
 )
@@ -32,6 +33,12 @@ DecisionStatus = Literal[
     "not_reached_in_complete_indexed_graph",
     "undetermined_cutoff",
 ]
+_STATUS: dict[Outcome, DecisionStatus] = {
+    Outcome.REACHED: "reachable_formally",
+    Outcome.EXCLUDED_BY_INVARIANT: "excluded_by_necessary_invariant",
+    Outcome.ABSENT_FROM_COMPLETE: "not_reached_in_complete_indexed_graph",
+    Outcome.UNRESOLVED: "undetermined_cutoff",
+}
 
 
 def unordered_abbreviated_fingerprint(
@@ -116,23 +123,19 @@ def decide_partial_formal_reachability(
         raise ValueError("max_states must be a positive integer")
     canonical_start = _guard(start, sign, root)
     canonical_target = _guard(target, sign, root)
-    start_key = unordered_abbreviated_fingerprint(canonical_start, sign, root)
-    target_key = unordered_abbreviated_fingerprint(canonical_target, sign, root)
-    if start_key != target_key:
-        return FormalReachabilityDecision(
-            "excluded_by_necessary_invariant", start_key, target_key,
-            0, False, None,
-        )
-    orbit = explore_mixed(canonical_start, sign, root, max_states)
-    if canonical_target in orbit.incoming:
-        witness = orbit.trace(canonical_target)
-        return FormalReachabilityDecision(
-            "reachable_formally", start_key, target_key,
-            len(orbit.incoming), orbit.complete, witness,
-        )
+
+    def search() -> Search[MixedTrace]:
+        orbit = explore_mixed(canonical_start, sign, root, max_states)
+        witness = (orbit.trace(canonical_target)
+                   if canonical_target in orbit.incoming else None)
+        return Search(witness, len(orbit.incoming), orbit.complete)
+
+    d = decide_bounded(
+        unordered_abbreviated_fingerprint(canonical_start, sign, root),
+        unordered_abbreviated_fingerprint(canonical_target, sign, root),
+        search,
+    )
     return FormalReachabilityDecision(
-        ("not_reached_in_complete_indexed_graph" if orbit.complete
-         else "undetermined_cutoff"),
-        start_key, target_key, len(orbit.incoming),
-        orbit.complete, None,
+        _STATUS[d.outcome], d.start_invariant, d.target_invariant,
+        d.examined, d.complete, d.witness,
     )

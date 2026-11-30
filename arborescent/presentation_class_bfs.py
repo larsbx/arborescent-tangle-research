@@ -22,6 +22,7 @@ from collections import deque
 from dataclasses import dataclass
 from typing import Literal
 
+from .bounded_decision import Outcome, Search, decide_bounded
 from .mixed_invariants import unordered_abbreviated_fingerprint
 from .partial_joint_f3prime import (
     MixedMove, MixedTrace, _guard, mixed_successors,
@@ -34,6 +35,12 @@ ClassStatus = Literal[
     "not_reached_in_complete_formal_class_graph",
     "undetermined_cutoff",
 ]
+_STATUS: dict[Outcome, ClassStatus] = {
+    Outcome.REACHED: "reachable_up_to_presentation_isomorphism",
+    Outcome.EXCLUDED_BY_INVARIANT: "excluded_by_necessary_invariant",
+    Outcome.ABSENT_FROM_COMPLETE: "not_reached_in_complete_formal_class_graph",
+    Outcome.UNRESOLVED: "undetermined_cutoff",
+}
 
 
 def rooted_presentation_key(source: V4LabeledTree, root: str = "f0") -> tuple:
@@ -150,25 +157,20 @@ def decide_formal_class_reachability(
         raise ValueError("max_classes must be a positive integer")
     start = _guard(source, sign, root)
     goal = _guard(target, sign, root)
-    left = unordered_abbreviated_fingerprint(start, sign, root)
-    right = unordered_abbreviated_fingerprint(goal, sign, root)
-    if left != right:
-        return ClassReachabilityDecision(
-            "excluded_by_necessary_invariant", left, right,
-            0, False, None,
-        )
-    orbit = explore_presentation_classes(start, sign, root, max_classes)
-    target_code = rooted_presentation_key(goal, root)
-    if target_code in orbit.representatives:
-        certificate = orbit.certificate(target)
-        return ClassReachabilityDecision(
-            "reachable_up_to_presentation_isomorphism",
-            left, right, len(orbit.representatives),
-            orbit.complete, certificate,
-        )
+
+    def search() -> Search[PresentationClassCertificate]:
+        orbit = explore_presentation_classes(start, sign, root, max_classes)
+        witness = (orbit.certificate(target)
+                   if rooted_presentation_key(goal, root) in orbit.representatives
+                   else None)
+        return Search(witness, len(orbit.representatives), orbit.complete)
+
+    d = decide_bounded(
+        unordered_abbreviated_fingerprint(start, sign, root),
+        unordered_abbreviated_fingerprint(goal, sign, root),
+        search,
+    )
     return ClassReachabilityDecision(
-        ("not_reached_in_complete_formal_class_graph" if orbit.complete
-         else "undetermined_cutoff"),
-        left, right, len(orbit.representatives),
-        orbit.complete, None,
+        _STATUS[d.outcome], d.start_invariant, d.target_invariant,
+        d.examined, d.complete, d.witness,
     )
