@@ -2,3 +2,5 @@ import Arborescent.Gaussian
 import Arborescent.Certificate
 import Arborescent.Syntax
 import Arborescent.Parallel
+import Arborescent.QueueRelease
+import Arborescent.ParallelEnvelopeRefinement
